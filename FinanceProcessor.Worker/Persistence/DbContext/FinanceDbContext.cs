@@ -11,6 +11,8 @@ public class FinanceDbContext : Microsoft.EntityFrameworkCore.DbContext
     }
 
     public DbSet<InboxEvent> InboxEvents => Set<InboxEvent>();
+    public DbSet<Account> Accounts => Set<Account>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,5 +28,18 @@ public class FinanceDbContext : Microsoft.EntityFrameworkCore.DbContext
             entity.HasIndex(e => e.EventId)
                   .IsUnique();
         });
+        modelBuilder.Entity<Account>(entity =>
+        {
+            entity.ToTable("accounts");
+
+            entity.HasKey(a => a.AccountId);
+
+            entity.Property(a => a.Balance)
+                  .IsRequired();
+
+            entity.Property(a => a.RowVersion)
+                  .IsRowVersion();
+        });
+
     }
 }

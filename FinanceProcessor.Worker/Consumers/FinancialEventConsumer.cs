@@ -52,12 +52,44 @@ public class FinancialEventConsumer : IConsumer<FinancialEvent>
 
         try
         {
+            using var transaction = await db.Database.BeginTransactionAsync();
+
+            var account = await db.Accounts
+                .SingleOrDefaultAsync(a => a.AccountId == message.AccountId);
+
+            if (account == null)
+            {
+                account = new Account
+                {
+                    AccountId = message.AccountId,
+                    Balance = 0m
+                };
+
+                db.Accounts.Add(account);
+            }
+
+            if (message.Type == "CREDIT")
+            {
+                account.Balance += message.Amount;
+            }
+            else if (message.Type == "DEBIT")
+            {
+                account.Balance -= message.Amount;
+            }
+            else
+            {
+                throw new InvalidOperationException("Invalid event type");
+            }
+
             await db.SaveChangesAsync();
 
             inboxEvent.Status = "Processed";
             inboxEvent.ProcessedAt = DateTime.UtcNow;
 
             await db.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
         }
         catch (DbUpdateException ex)
         {
