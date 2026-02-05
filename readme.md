@@ -179,6 +179,7 @@ O ambiente inclui:
 - Kibana  
 
 Todas as configurações são feitas via variáveis de ambiente.
+Os containers possuem health checks para facilitar observabilidade e troubleshooting em ambiente containerizado.
 
 ---
 

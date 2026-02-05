@@ -9,19 +9,22 @@
 
 	<ItemGroup>
 		<!-- Messaging -->
-		<PackageReference Include="MassTransit" Version="8.*" />
-		<PackageReference Include="MassTransit.RabbitMQ" Version="8.*" />
+		<PackageReference Include="MassTransit" Version="8.2.3" />
+		<PackageReference Include="MassTransit.RabbitMQ" Version="8.2.3" />
 
-		<!-- Persistence -->
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.*" />
-		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.*" />
+		<!-- EF Core -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.2" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.2">
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.2" />
 
 		<!-- Logging -->
-		<PackageReference Include="Serilog.AspNetCore" Version="8.*" />
-		<PackageReference Include="Serilog.Sinks.Elasticsearch" Version="8.*" />
+		<PackageReference Include="Serilog.AspNetCore" Version="8.0.1" />
+		<PackageReference Include="Serilog.Sinks.Elasticsearch" Version="8.6.0" />
 
 		<!-- Health -->
-		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="8.*" />
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="8.0.0" />
 	</ItemGroup>
 
 </Project>
