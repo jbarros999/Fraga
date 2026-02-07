@@ -4,15 +4,15 @@ services:
     image: postgres:16
     container_name: finance_postgres
     environment:
-      POSTGRES_DB: finance
-      POSTGRES_USER: finance_user
-      POSTGRES_PASSWORD: finance_pass
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U finance_user"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,8 +24,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: ${RabbitMQ__Username}
+      RABBITMQ_DEFAULT_PASS: ${RabbitMQ__Password}
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
       interval: 10s
@@ -43,6 +43,11 @@ services:
       - "9200:9200"
     volumes:
       - elastic_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   kibana:
     image: docker.elastic.co/kibana/kibana:8.11.3
@@ -50,31 +55,57 @@ services:
     ports:
       - "5601:5601"
     environment:
-      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      ELASTICSEARCH_HOSTS: "http://finance_elasticsearch:9200"
     depends_on:
       - elasticsearch
+  kibana_setup:
+    image: curlimages/curl:8.5.0
+    depends_on: 
+      - kibana
+    volumes:
+      - ./kibana-bootstrap.sh:/bootstrap.sh
+    entrypoint: ["sh", "/bootstrap.sh"]
+      
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.11.3
+    container_name: finance_filebeat
+    user: root
+    command: ["--strict.perms=false"]
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./logs:/logs
+    depends_on:
+      - elasticsearch
+      - kibana
 
   app:
     build:
       context: .
-      dockerfile: dockerfile
+      dockerfile: Dockerfile
     container_name: finance_app
-    depends_on:
-      - postgres
-      - rabbitmq
-      - elasticsearch
+    env_file:
+      - .env
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-
-      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=finance;Username=finance_user;Password=finance_pass
-
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       RabbitMQ__Host: rabbitmq
-      RabbitMQ__Username: guest
-      RabbitMQ__Password: guest
-
-      Elastic__Uri: http://elasticsearch:9200
+      RabbitMQ__Username: ${RabbitMQ__Username}
+      RabbitMQ__Password: ${RabbitMQ__Password}
+      Elastic__Uri: http://finance_elasticsearch:9200
+      ASPNETCORE_ENVIRONMENT: Development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
     ports:
       - "8080:8080"
+    volumes:
+      - ./logs:/logs
 
 volumes:
   postgres_data:

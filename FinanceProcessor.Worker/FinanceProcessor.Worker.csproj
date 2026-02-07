@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Worker">
+﻿<Project Sdk="Microsoft.NET.Sdk.Worker">
 
 	<PropertyGroup>
 		<TargetFramework>net8.0</TargetFramework>
@@ -8,6 +8,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+
+		<PackageReference Include="Elastic.Serilog.Sinks" Version="9.0.0" />
+
+		<PackageReference Include="Elastic.Transport" Version="0.10.3" />
+
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
 		<!-- Messaging -->
 		<PackageReference Include="MassTransit" Version="8.2.3" />
 		<PackageReference Include="MassTransit.RabbitMQ" Version="8.2.3" />
@@ -18,13 +24,16 @@
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.2" />
+		<PackageReference Include="Serilog" Version="4.3.0" />
 
-		<!-- Logging -->
-		<PackageReference Include="Serilog.AspNetCore" Version="8.0.1" />
-		<PackageReference Include="Serilog.Sinks.Elasticsearch" Version="8.6.0" />
+		<!-- Serilog (Worker-safe) -->
+		<PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
+		<PackageReference Include="Serilog.Formatting.Compact" Version="3.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
 
 		<!-- Health -->
 		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="8.0.0" />
+		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
 	</ItemGroup>
 
 </Project>

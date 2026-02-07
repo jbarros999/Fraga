@@ -9,6 +9,7 @@ obj/
 
 # Logs
 *.log
+*.env
 
 # OS
 Thumbs.db
