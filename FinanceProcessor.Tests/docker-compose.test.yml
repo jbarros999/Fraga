@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: finance_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: finance_test
+    ports:
+      - "5433:5432"
+    volumes:
+      - finance_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+
+  worker:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__FinanceDb: "Host=postgres;Port=5432;Database=finance_test;Username=test;Password=test"
+    command: >
+      sh -c "dotnet ef database update --context FinanceDbContext && dotnet run"
+
+volumes:
+  finance_data:
